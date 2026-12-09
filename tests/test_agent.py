@@ -42,3 +42,11 @@ def test_query_builder_limits_queries():
     queries = agent.build_queries("battery storage")
     assert len(queries) == 3
     assert queries[0] == "battery storage"
+
+
+def test_resolve_bing_url_unwraps_redirect():
+    from research_agent.web_research import resolve_bing_url
+
+    wrapped = "https://www.bing.com/ck/a?!&&p=x&u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnL3dpa2kvRWxlY3RyaWNfYmF0dGVyeQ&ntb=1"
+    assert resolve_bing_url(wrapped) == "https://en.wikipedia.org/wiki/Electric_battery"
+    assert resolve_bing_url("https://example.com/x") == "https://example.com/x"

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from urllib.parse import quote_plus
+import base64
+from urllib.parse import parse_qs, quote_plus, urlparse
 
 import requests
 
@@ -16,6 +17,20 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0",
     "Accept-Language": "en-US,en;q=0.9",
 }
+
+
+def resolve_bing_url(href: str) -> str:
+    """Bing wraps result links as bing.com/ck/a?...&u=a1<base64url of real URL>. Unwrap them."""
+    parsed = urlparse(href)
+    if parsed.netloc.endswith("bing.com") and parsed.path.startswith("/ck/"):
+        token = parse_qs(parsed.query).get("u", [""])[0]
+        if token.startswith("a1"):
+            encoded = token[2:]
+            try:
+                return base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)).decode()
+            except Exception:
+                pass
+    return href
 
 
 class WebResearchClient:
@@ -44,11 +59,12 @@ class WebResearchClient:
             link = node.select_one("h2 a")
             if not link:
                 continue
+            caption = node.select_one(".b_caption p") or node.select_one("p")
             results.append(
                 SearchResult(
-                    title=link.get_text(strip=True),
-                    url=link.get("href", ""),
-                    snippet="",
+                    title=link.get_text(" ", strip=True),
+                    url=resolve_bing_url(link.get("href", "")),
+                    snippet=caption.get_text(" ", strip=True) if caption else "",
                     query=query,
                 )
             )
