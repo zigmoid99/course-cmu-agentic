@@ -1,21 +1,10 @@
 from __future__ import annotations
 
 import argparse
-import os
 from pathlib import Path
 
 from research_agent.agent import ResearchAgent, render_report
-
-
-def load_env(path: Path = Path(".env")) -> None:
-    """Load KEY=VALUE lines from .env into os.environ (existing variables win)."""
-    if not path.exists():
-        return
-    for line in path.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+from research_agent.llm_client import load_env
 
 
 def parse_args() -> argparse.Namespace:

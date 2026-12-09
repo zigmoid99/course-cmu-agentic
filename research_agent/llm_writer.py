@@ -1,30 +1,20 @@
 from __future__ import annotations
 
-import os
 from typing import List
 
-try:
-    from openai import OpenAI
-except ImportError:  # pragma: no cover - optional dependency
-    OpenAI = None  # type: ignore[assignment]
-
+from .llm_client import LLMClient
 from .models import SourceDocument
 
 
 class LLMWriter:
     """Optional LLM report writer. Only calls the LLM when OPENAI_API_KEY is set."""
 
-    def __init__(self) -> None:
-        self.api_key = os.getenv("OPENAI_API_KEY", "")
-        self.base_url = os.getenv("OPENAI_BASE_URL")
-        self.model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
-        self._client = None
-        if self.api_key and OpenAI is not None:
-            self._client = OpenAI(api_key=self.api_key, base_url=self.base_url)
+    def __init__(self, llm: LLMClient | None = None) -> None:
+        self.llm = llm or LLMClient()
 
     @property
     def enabled(self) -> bool:
-        return self._client is not None
+        return self.llm.enabled
 
     def build_context(self, sources: List[SourceDocument]) -> str:
         """TODO: Compact source context. Adjust the length limit to your model."""
@@ -60,15 +50,9 @@ class LLMWriter:
         )
 
     def write_report(self, topic: str, sources: List[SourceDocument]) -> str:
-        if not self._client:
+        if not self.enabled:
             return ""
         context = self.build_context(sources)
         prompt = self.build_prompt(topic, context)
-        # TODO: Try changing temperature, model, or prompt structure.
-        # Chat Completions is the API OpenRouter (and most OpenAI-compatible hosts) support.
-        response = self._client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
-        )
-        return (response.choices[0].message.content or "").strip()
+        # TODO: Try changing temperature, model (WRITER_MODEL), or prompt structure.
+        return self.llm.chat("writer", [{"role": "user", "content": prompt}], temperature=0.2)
