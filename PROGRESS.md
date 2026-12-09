@@ -1,12 +1,12 @@
 # Progress log
 
 Course: CMU Agentic AI Program (Building Autonomous Systems for Real-World Applications).
-Repo: https://github.com/zigmoid99/course-cmu-agentic (public). Capstone: Research Assistant, built from `research-agent-starter`.
+Repo: https://github.com/zigmoid99/course-cmu-agentic (public). Capstone: **RegChange Co-Pilot** (see README), built on the `research-agent-starter` code. TO CONFIRM: the course allows a custom capstone topic.
 Course materials folder (not in repo): `~/Documents/Course - CMU - Agentic AI Program- .../`
 
 ## Status
 Phase 1 (setup): done, except Colab sign-in (Amol to confirm; needed only if labs must be done in Colab).
-Phase 2 (capstone build): not started.
+Phase 2 (capstone build): topic chosen; README problem and draft architecture written; open scoping questions below. No agent code yet.
 
 ## Environment
 - Python 3.13.5 (Anaconda base), uv 0.13.13, VS Code (`code` CLI linked), gh logged in as zigmoid99.
@@ -35,10 +35,21 @@ Free models get rate-limited at times (Gemma 429'd once). The router retries, th
 - Planner and worker roles are wired but no agent uses them yet.
 - README Problem and Architecture sections are placeholders.
 
+## Decisions
+- Topic: RegChange Co-Pilot (monitor regulatory changes -> assess policy impact -> drive updates to closure).
+- Policy library must be SYNTHETIC. No real bank/employer policies in this public repo.
+- Human approval gates; the system never edits policies itself.
+
+## Open questions
+- Does the course accept a custom topic, and what are the grading rubric and required deliverables?
+- Regulatory scope for the MVP (which regulator, which domain)?
+- Interface: CLI, simple web UI, or notebook?
+
 ## Next steps
-1. Decide the capstone problem statement and fill in the README.
+1. Confirm topic fits the capstone rubric; settle MVP scope.
 2. Design the multi-agent structure (planner -> workers -> writer) and implement it.
 3. Fix the known issues above.
 
 ## Session log
+- 2026-12-09: Chose RegChange Co-Pilot; drafted problem statement and architecture.
 - 2026-12-08/09: Setup. Installed uv, created repo and venv, merged starter, fixed search, added per-agent model routing. 6 tests passing.

@@ -1,23 +1,36 @@
 # CMU Agentic AI Capstone: Research Agent
 
 ## Problem
-To be written: the problem this agent solves and who it is for.
+Banks must track a constant stream of regulatory changes (new rules, amendments, guidance, enforcement actions), work out which internal policies and procedures each change affects, and make sure the required updates actually get done. Today this is manual: compliance staff read notices, search policy libraries, and chase owners by email. Changes are missed or late, and there is no clear audit trail.
 
-## Architecture
-An autonomous research agent: topic -> generated queries -> web search -> source retrieval -> summarization -> structured markdown report (optionally written by an LLM).
+**RegChange Co-Pilot** is a multi-agent system that (1) monitors regulatory sources for changes, (2) assesses which bank policies each change impacts and how, and (3) follows through on the required updates until they are closed. A human reviews at defined gates; the system never changes a policy on its own.
 
+## Architecture (draft)
 ```text
-research_agent/
-  agent.py        # workflow orchestration
-  cli.py          # command-line interface (loads .env)
-  llm_writer.py   # optional LLM report generation (chat completions)
-  models.py       # data models
-  summarizer.py   # extractive summarization
-  web_research.py # web search and retrieval
-tests/
-scripts/check_openrouter.py   # one-call check that your .env works
+Regulatory sources --> Monitor --> Triage --> Impact Analyst --> Action Planner --> Tracker
+ (public APIs/RSS)    (new/changed) (relevant?) (policy mapping)  (tasks, owners)   (follow-up, escalate)
+                                                      ^                                   |
+                                      Policy library (RAG)                  Human review gates
 ```
-Started from the course's `research-agent-starter` template; TODOs remain in agent.py, web_research.py, summarizer.py, llm_writer.py.
+| Agent | Role | Model role |
+|---|---|---|
+| Monitor | Poll sources, detect new or amended regulations, store a change record | worker |
+| Triage | Decide whether a change is relevant to the bank, and its urgency | worker |
+| Impact Analyst | Retrieve affected policies and cite the clauses; explain the gap | planner |
+| Action Planner | Draft update tasks with suggested owner, deadline, and redline text | planner / writer |
+| Tracker | Track status, send reminders, escalate overdue items, keep the audit log | worker |
+| Orchestrator | Route work between agents, enforce human approval gates | planner |
+
+Data: public regulatory feeds (e.g. Federal Register API) and a **synthetic** policy library. No real bank policies or confidential data are used in this public repo.
+
+## Layout
+```text
+research_agent/   # starter code (to be reshaped into the agents above)
+  llm_client.py   # per-role model routing with retry/fallback
+tests/
+scripts/check_openrouter.py
+```
+Started from the course's `research-agent-starter` template.
 
 ## Setup
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
